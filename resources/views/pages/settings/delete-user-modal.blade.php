@@ -3,6 +3,7 @@
 use App\Concerns\PasswordValidationRules;
 use App\Livewire\Actions\Logout;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Livewire\Component;
 
 new class extends Component {
@@ -19,7 +20,12 @@ new class extends Component {
             'password' => $this->currentPasswordRules(),
         ]);
 
-        tap(Auth::user(), $logout(...))->delete();
+        DB::transaction(function (): void {
+            $account = Auth::user()->newQuery()->lockForUpdate()->findOrFail(Auth::id());
+            abort_if($account->role === 'super_admin', 403);
+            $account->delete();
+        });
+        $logout();
 
         $this->redirect('/', navigate: true);
     }

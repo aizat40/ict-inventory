@@ -9,12 +9,16 @@ use App\Actions\Fortify\ResetUserPassword;
 /* @chisel-password-confirmation */
 use Illuminate\Auth\Middleware\RequirePassword;
 /* @end-chisel-password-confirmation */
+use App\Http\Responses\DashboardLoginResponse;
 use Illuminate\Cache\RateLimiting\Limit;
+use Laravel\Fortify\Contracts\LoginResponse;
+use Laravel\Fortify\Contracts\TwoFactorLoginResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
 use Laravel\Fortify\Fortify;
+use Laravel\Passkeys\Contracts\PasskeyLoginResponse;
 /* @chisel-password-confirmation */
 use Livewire\Livewire;
 
@@ -27,7 +31,9 @@ class FortifyServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        foreach ([LoginResponse::class, TwoFactorLoginResponse::class, PasskeyLoginResponse::class] as $contract) {
+            $this->app->extend($contract, fn ($original) => new DashboardLoginResponse($original));
+        }
     }
 
     /**

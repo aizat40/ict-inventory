@@ -1,0 +1,25 @@
+/* Keep directory controls readable even when the table scrolls on small screens. */
+.user-directory .filters > div { min-width: 0; max-width: 100%; }
+.user-directory .filters select { max-width: 17rem; }
+.user-directory .filters > div:first-child { min-width: min(100%, 13rem); }
+.user-directory .directory-scroll table { min-width: 1020px; }
+.user-directory .company-cell { min-width: 130px; }
+.user-directory .role-admin { background: #f0e9fb; color: #58358d; }
+.user-directory .role-contractor { background: #e8f1ff; color: #164989; }
+.user-directory .role-unassigned { background: #fff3d9; color: #6d4508; }
+.contractor-restricted, .delete-note { display: block; margin-top: 3px; }
+.contractor-restricted { color: #8b321e; }
+.user-actions { min-width: 132px; }
+.user-actions summary, .user-actions a { display: flex; align-items: center; gap: 6px; padding: 6px 9px; }
+.user-actions summary { list-style: none; }
+.user-actions summary::-webkit-details-marker { display: none; }
+.user-actions a { min-height: 44px; color: #174c9a; border-radius: 6px; }
+.user-actions a:hover { background: #eaf2ff; }
+.password-control { display: grid; grid-template-columns: minmax(0, 1fr) 44px; gap: 6px; }
+.user-dialog .role-notice { background: #edf4ff; padding: 10px 12px; border-radius: 7px; }
+.user-dialog .role-notice p { margin: 0 0 6px; }
+.user-dialog .confirm-grant { display: flex; align-items: center; gap: 8px; min-height: 44px; }
+.user-dialog .confirm-grant input { width: 18px; min-height: 18px; }
+@media (max-width: 600px) {
+    .user-directory .metrics { grid-template-columns: 1fr; }
+}

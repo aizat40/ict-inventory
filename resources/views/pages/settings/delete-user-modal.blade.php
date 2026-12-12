@@ -2,6 +2,8 @@
 
 use App\Concerns\PasswordValidationRules;
 use App\Livewire\Actions\Logout;
+use App\Models\Device;
+use Illuminate\Validation\ValidationException;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Livewire\Component;
@@ -23,6 +25,12 @@ new class extends Component {
         DB::transaction(function (): void {
             $account = Auth::user()->newQuery()->lockForUpdate()->findOrFail(Auth::id());
             abort_if($account->role === 'super_admin', 403);
+            if (Device::withTrashed()->where('created_by', $account->id)->exists()) {
+                throw ValidationException::withMessages(['password' => 'This account has device registration records and cannot be deleted.']);
+            }
+            if (DB::table('user_project_access')->where('user_id', $account->id)->orWhere('assigned_by', $account->id)->exists()) {
+                throw ValidationException::withMessages(['password' => 'This account has project access records and cannot be deleted.']);
+            }
             $account->delete();
         });
         $logout();

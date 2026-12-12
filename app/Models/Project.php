@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\Schema;
 
@@ -13,11 +14,7 @@ class Project extends Model
 {
     use SoftDeletes;
 
-    /**
-     * The future inventory and access tables do not exist yet, so dependent
-     * records are counted through Schema::hasTable instead of Eloquent
-     * relationships. Add the relationships when those migrations are approved.
-     */
+    // Dependency checks include archived devices and support staged migrations.
     public const DEVICE_TABLE = 'devices';
 
     public const ACCESS_TABLE = 'user_project_access';
@@ -34,7 +31,40 @@ class Project extends Model
         return $this->belongsTo(User::class, 'created_by');
     }
 
-    /** Dependent device records, or null when the inventory table is absent. */
+    public function assignedUsers(): \Illuminate\Database\Eloquent\Relations\BelongsToMany
+    {
+        return $this->belongsToMany(User::class, self::ACCESS_TABLE)->withPivot('assigned_by')->withTimestamps();
+    }
+
+    public function scopeEligibleForAssignment(\Illuminate\Database\Eloquent\Builder $query): \Illuminate\Database\Eloquent\Builder
+    {
+        return $query->whereNull('projects.deleted_at')->whereHas('contractor', fn ($contractor) => $contractor->whereNull('contractors.deleted_at')->where('status', 'active'));
+    }
+
+    public function scopeVisibleTo(\Illuminate\Database\Eloquent\Builder $query, ?User $user): \Illuminate\Database\Eloquent\Builder
+    {
+        $account = $user?->exists ? User::find($user->id) : null;
+        if (!$account || $account->disabled_at !== null) {
+            return $query->whereRaw('1 = 0');
+        }
+
+        return match ($account->role) {
+            'super_admin' => $query,
+            'contractor_admin' => $account->contractor_id
+                ? $query->eligibleForAssignment()->where('projects.contractor_id', $account->contractor_id)
+                : $query->whereRaw('1 = 0'),
+            'user' => $query->eligibleForAssignment()->whereHas('assignedUsers', fn ($users) => $users
+                ->whereKey($account->id)->where('users.role', 'user')->whereNull('users.disabled_at')),
+            default => $query->whereRaw('1 = 0'),
+        };
+    }
+
+    public function devices(): HasMany
+    {
+        return $this->hasMany(Device::class);
+    }
+
+    /** Count all dependent records, including archived devices. */
     public static function deviceCount(int $projectId): ?int
     {
         if (! Schema::hasTable(self::DEVICE_TABLE)) {

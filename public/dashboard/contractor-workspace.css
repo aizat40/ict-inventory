@@ -1,0 +1,37 @@
+.contractor-sidebar-identity { display: grid; gap: 3px; padding: 0 12px 20px; overflow-wrap: anywhere; }
+.contractor-sidebar-identity small { color: #c2d4ed; }
+.contractor-top-name { margin-left: auto; min-width: 0; color: #435670; font-size: .86rem; text-align: right; overflow-wrap: anywhere; }
+.contractor-top-name + .profile { margin-left: 0; }
+.contractor-welcome .workspace-label { color: #24528d; font-size: .82rem; font-weight: 750; margin-bottom: 8px; }
+.contractor-name { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 16px 0 0; color: #213e62; }
+.contractor-name strong { overflow-wrap: anywhere; }
+.contractor-name span { border-radius: 5px; padding: 3px 8px; background: #e5f4eb; color: #145c39; font-size: .78rem; font-weight: 700; }
+.contractor-overview-metrics { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.contractor-analytics { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
+.contractor-bars { max-height: 300px; overflow-y: auto; }
+.contractor-bars:focus-visible, .workspace-table-scroll:focus-visible { outline: 2px solid #2563eb; outline-offset: 3px; }
+.contractor-distribution { display: flex; align-items: center; flex-wrap: wrap; gap: 16px 24px; padding-top: 20px; }
+.hardware-donut { display: grid; place-items: center; width: 132px; aspect-ratio: 1; border-radius: 50%; background: var(--distribution); animation: enter .35s ease-out; }
+.hardware-donut > div { width: 74%; height: 74%; border-radius: 50%; background: white; display: grid; place-content: center; text-align: center; }
+.hardware-donut strong { font-size: 1.3rem; }
+.hardware-legend { list-style: none; flex: 1 1 140px; margin: 0; padding: 0; }
+.hardware-legend li { display: grid; grid-template-columns: 10px 1fr auto; align-items: center; gap: 9px; padding: 5px 0; }
+.hardware-legend i { width: 10px; aspect-ratio: 1; border-radius: 50%; background: var(--swatch); }
+.contractor-records { margin-block: 16px; }
+.workspace-table-scroll { max-width: 100%; overflow-x: auto; margin-top: 12px; }
+.workspace-table-scroll table { width: 100%; min-width: 680px; border-collapse: collapse; text-align: left; font-size: .85rem; }
+.workspace-table-scroll :is(td,th) { border-bottom: 1px solid var(--line); padding: 10px 12px; overflow-wrap: anywhere; }
+.workspace-table-scroll thead { color: #435670; background: #f2f6fb; }
+.workspace-table-scroll tbody tr:hover { background: #f8faff; }
+@media (min-width: 801px) { .compact .contractor-sidebar-identity { display: none; } }
+@media (max-width: 1260px) { .contractor-overview-metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 800px) { .contractor-analytics { grid-template-columns: 1fr; } }
+@media (max-width: 600px) {
+    .contractor-overview-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    header:has(.contractor-top-name) { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; column-gap: 8px; }
+    header:has(.contractor-top-name) #toggle { grid-row: span 2; }
+    .contractor-top-name { grid-column: 2; text-align: left; margin: 0; font-size: .75rem; }
+    .contractor-top-name + .profile { grid-column: 3; grid-row: 1 / span 2; }
+    .contractor-bars li { grid-template-columns: minmax(0, 1fr) 2.4rem; gap: 4px 10px; }
+    .contractor-bars li > span { grid-column: 1 / -1; }
+}

@@ -31,6 +31,10 @@ class AppServiceProvider extends ServiceProvider
 
         Auth::provider('account-users', fn ($app, array $config) => new AccountUserProvider($app['hash'], $config['model']));
 
+        Gate::define('view-contractor-dashboard', fn (User $user): bool =>
+            $user->role === 'contractor_admin' && $user->canAuthenticate()
+        );
+
         Gate::define('view-super-admin-dashboard', fn (User $user): bool =>
             $user->role === 'super_admin' && $user->disabled_at === null
         );

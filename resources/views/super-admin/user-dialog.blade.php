@@ -27,7 +27,10 @@
                 <div><dt>{{ $label }}</dt><dd>{{ $value ?? '—' }}</dd></div>
             @endforeach
         </dl>
-        @if ($selected->role === 'user') <p>Project assignments will be managed separately.</p> @endif
+        @if ($selected->role === 'user')
+            <p>{{ $selected->assigned_projects_count }} assigned {{ Str::plural('project', $selected->assigned_projects_count) }}</p>
+            <a class="secondary-action" href="{{ route('super-admin.project-access.index', ['user' => $selected->id]) }}">Manage Project Access</a>
+        @endif
     @elseif (in_array($mode, ['enable', 'disable'], true))
         <form method="post" action="{{ route('super-admin.users.'.$mode, $selected) }}">
             @csrf
@@ -88,6 +91,9 @@
                         @endif
                     </div>
                     <div class="wide-field role-notice" data-user-notice>Project access is assigned separately.</div>
+                    @if ($selected?->role === 'user' && $selected->assigned_projects_count)
+                        <p class="wide-field role-notice">Changing this account to another role removes its {{ $selected->assigned_projects_count }} regular-user project assignments.</p>
+                    @endif
                 @endif
                 @if ($mode !== 'edit')
                     @if ($mode === 'password')

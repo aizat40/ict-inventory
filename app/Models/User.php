@@ -39,6 +39,11 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
 
     public const ACCESS_SESSION_KEY = 'account_access_fingerprint';
 
+    public function assignedProjects(): \Illuminate\Database\Eloquent\Relations\BelongsToMany
+    {
+        return $this->belongsToMany(Project::class, 'user_project_access')->withPivot('assigned_by')->withTimestamps();
+    }
+
     public function contractor(): BelongsTo
     {
         return $this->belongsTo(Contractor::class)->withTrashed();

@@ -44,10 +44,10 @@ Each task has a bounded scope and requires its own approval. Record any touched 
 | P03 | User management | Super Admin-only account changes, valid contractor membership, disabled accounts and last-active-admin protection. |
 | P04 | Projects | Contractor ownership on create, assigned-only records for regular users, and scoped counts, search and pagination. |
 | P05 | Project details | Scoped direct URLs, prohibited contractor edits, and dependency-aware deletion. |
-| P06 | Project access | Regular-user-only grants, duplicate prevention and revocation on the next request. |
-| P07 | Hardware inventory | Authorized project on registration, required fields, PC/Laptop/Printer validation, preservation of leading zeros, and scoped filters and pagination. Include contractor filters only for Super Admin. |
+| P008 | Project access | Regular-user-only grants, duplicate prevention and revocation on the next request. |
+| P007 | Hardware inventory | Authorized project on registration, required fields, the seven database-driven device classifications and conditional computer specifications, preservation of leading zeros, and scoped filters and pagination. Include contractor filters only for Super Admin. |
 | P08 | Device details | Scoped record lookup and allowed mutations. Verify a device inherits contractor ownership from its project. |
-| P09 | Dashboard | Privilege-scoped totals, breakdowns and recent activity. A regular user without assignments sees no project or device data. |
+| P009 | Contractor Admin Dashboard | Read-only contractor workspace for project counts, device counts by hardware group, and recent projects and devices. The authenticated account supplies the contractor scope. |
 | P10 | Audit history | Super Admin-only access and approved change summaries, if a dedicated page is approved. |
 
 Projects and inventory use in-page forms in this proposal. Each future decision to introduce a separate form page requires its own tracker entry and proposal. Search and filtering belong to the relevant approved list. Agree on the fields and filter behavior in that page’s proposal.

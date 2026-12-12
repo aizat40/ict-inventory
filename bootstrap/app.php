@@ -16,6 +16,9 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->web(append: [EnsureAccountAccess::class]);
+        $middleware->redirectUsersTo(fn (Request $request) => $request->user()?->can('view-contractor-dashboard')
+            ? route('contractor.dashboard')
+            : route('dashboard'));
         $middleware->prependToPriorityList(SubstituteBindings::class, AuthorizeContractors::class);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

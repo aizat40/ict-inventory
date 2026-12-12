@@ -74,7 +74,12 @@
                             <th scope="row"><span class="company-cell"><span class="avatar" aria-hidden="true">{{ $account->initials() }}</span>{{ $account->name }}</span></th>
                             <td>{{ $account->email }}</td>
                             <td><span @class(['status-pill', 'role-admin' => $account->role === 'super_admin', 'role-contractor' => $account->role === 'contractor_admin', 'role-unassigned' => !isset($roles[$account->role])])>{{ $roles[$account->role] ?? ($account->role === null ? 'Unassigned' : 'Invalid role') }}</span></td>
-                            <td>{{ $account->contractor?->company_name ?? '—' }}</td>
+                            <td>
+                                {{ $account->contractor?->company_name ?? '—' }}
+                                @if ($account->role === 'user')
+                                    <small>{{ $account->assigned_projects_count }} assigned {{ Str::plural('project', $account->assigned_projects_count) }}</small>
+                                @endif
+                            </td>
                             <td>
                                 <span @class(['status-pill', 'status-active' => !$account->disabled_at])>{{ $account->disabled_at ? 'Disabled' : 'Active' }}</span>
                                 @if ($account->role === 'contractor_admin' && ($account->contractor?->status !== 'active' || $account->contractor?->trashed()))

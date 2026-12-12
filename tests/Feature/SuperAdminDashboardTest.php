@@ -37,7 +37,7 @@ class SuperAdminDashboardTest extends TestCase
         $admin = User::factory()->create(['role' => 'super_admin']);
         $this->withSession([\App\Models\User::ACCESS_SESSION_KEY => null])
             ->actingAs($admin)->get(self::URL)->assertOk()
-            ->assertViewHas('userCount', 6)->assertSee($admin->name)->assertSee('Unavailable');
+            ->assertViewHas('userCount', 6)->assertSee($admin->name)->assertSee('No devices registered yet');
         Auth::logout();
         $this->post('http://localhost/login', ['email' => $admin->email, 'password' => 'password'])->assertRedirect(self::URL);
         $this->get(self::URL)->assertOk();

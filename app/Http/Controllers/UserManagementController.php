@@ -27,7 +27,7 @@ class UserManagementController
 
     public function show(Request $request, User $user): View
     {
-        return $this->directory($request, $user->load('contractor'));
+        return $this->directory($request, $user->load('contractor')->loadCount('assignedProjects'));
     }
 
     public function store(SaveManagedUserRequest $request): RedirectResponse
@@ -81,7 +81,7 @@ class UserManagementController
         $role = $request->string('role', '', strict: true)->toString();
         $status = $request->string('status', '', strict: true)->toString();
         $contractor = $request->string('contractor', '', strict: true)->toString();
-        $query = User::query()->with('contractor')->orderBy('name')->orderBy('id');
+        $query = User::query()->with('contractor')->withCount('assignedProjects')->orderBy('name')->orderBy('id');
 
         if ($term !== '') {
             $query->where(fn ($search) => $search->whereLike('name', '%'.$term.'%')->orWhereLike('email', '%'.$term.'%'));
@@ -131,6 +131,9 @@ class UserManagementController
             $emailChanged = $target->exists && $target->email !== $data['email'];
             if ($emailChanged) {
                 Password::broker()->deleteToken($target);
+            }
+            if ($target->exists && $target->role === 'user' && $data['role'] !== 'user') {
+                $target->assignedProjects()->detach();
             }
             $target->fill(Arr::only($data, ['name', 'email', 'password']));
             if ($emailChanged) {

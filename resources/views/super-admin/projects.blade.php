@@ -158,6 +158,7 @@
                     ] as $label => $value)
                         <div @class(['wide-field' => $label === 'Project Title'])><dt>{{ $label }}</dt><dd>{{ $value ?? 'Not available' }}</dd></div>
                     @endforeach
+                    <div><dt>Assigned Regular Users</dt><dd>{{ $assignedUsersCount }}</dd></div>
                     <div><dt>Total Devices</dt><dd>{{ $selectedDevices === null ? 'Unavailable — inventory module not implemented' : number_format($selectedDevices) }}</dd></div>
                 </dl>
                 <h3 class="dialog-subheading">Contractor information</h3>

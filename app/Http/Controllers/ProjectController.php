@@ -4,13 +4,14 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\SaveProjectRequest;
 use App\Models\Contractor;
+use App\Models\Device;
 use App\Models\Project;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Schema;
+
 use Illuminate\View\View;
 
 class ProjectController
@@ -74,12 +75,8 @@ class ProjectController
         $aggregate = (array) Project::query()->toBase()
             ->selectRaw('count(*) as projects, count(distinct contractor_id) as contractors')
             ->selectRaw('count(distinct lower(trim(agency))) as agencies')->first();
-        $deviceTotal = Schema::hasTable(Project::DEVICE_TABLE)
-            ? (int) Schema::getConnection()->table(Project::DEVICE_TABLE)->count()
-            : null;
-        $deviceCounts = $deviceTotal === null
-            ? null
-            : Schema::getConnection()->table(Project::DEVICE_TABLE)->selectRaw('project_id, count(*) as total')->groupBy('project_id')->pluck('total', 'project_id');
+        $deviceCounts = Device::query()->selectRaw('project_id, count(*) as total')->groupBy('project_id')->pluck('total', 'project_id');
+        $deviceTotal = $deviceCounts->sum();
 
         $query = Project::query()->with('contractor', 'creator');
         if ($term !== '') {
@@ -119,6 +116,7 @@ class ProjectController
                 ->orderBy('company_name')->orderBy('id')->get(['id', 'company_name', 'status', 'deleted_at'])->unique('id')->values(),
             'agencyOptions' => Project::query()->selectRaw('agency, min(created_at) as first_seen')->groupByRaw('LOWER(TRIM(agency))')->orderBy('agency')->pluck('agency'),
             'selected' => $selected,
+            'assignedUsersCount' => $selected?->assignedUsers()->where('users.role', 'user')->count(),
             'mode' => $selected
                 ? match ($request->query('mode')) {
                     'edit' => 'edit', 'delete' => 'delete', default => 'view'
@@ -136,6 +134,12 @@ class ProjectController
         try {
             DB::transaction(function () use ($request, $project, $data, $editing, $transferred): void {
                 $target = $editing ? Project::query()->lockForUpdate()->findOrFail($project->id) : $project;
+                if ($editing && (int) $data['contractor_id'] !== (int) $target->contractor_id
+                    && ((Project::deviceCount($target->id) ?? 0) > 0 || (Project::accessCount($target->id) ?? 0) > 0)) {
+                    throw \Illuminate\Validation\ValidationException::withMessages([
+                        'contractor_id' => 'This project has dependent device or access records.',
+                    ]);
+                }
                 $target->fill($data);
                 if (! $editing) {
                     $target->forceFill(['created_by' => $request->user()->getKey()]);

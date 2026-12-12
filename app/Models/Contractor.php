@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 #[Fillable(['company_name', 'registration_number', 'address', 'contact_person', 'contact_number', 'email', 'status'])]
@@ -13,6 +14,11 @@ class Contractor extends Model
     use SoftDeletes;
 
     public const STATUSES = ['active', 'inactive'];
+
+    public function devices(): HasManyThrough
+    {
+        return $this->hasManyThrough(Device::class, Project::class);
+    }
 
     public function users(): HasMany
     {

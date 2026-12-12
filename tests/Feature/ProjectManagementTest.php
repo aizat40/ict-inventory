@@ -6,7 +6,7 @@ use App\Models\Contractor;
 use App\Models\Project;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Schema;
+
 use Tests\TestCase;
 
 class ProjectManagementTest extends TestCase
@@ -97,7 +97,7 @@ class ProjectManagementTest extends TestCase
 
         $this->get(self::DIRECTORY_URL)->assertOk()->assertSee('JKR/IP/2026/000123')
             ->assertSee('Ariz Digital Sdn Bhd')->assertSee('Jabatan Teknologi Maklumat')
-            ->assertViewHas('totals', fn (array $totals) => $totals['projects'] === 1 && $totals['contractors'] === 1 && $totals['agencies'] === 1 && $totals['devices'] === null);
+            ->assertViewHas('totals', fn (array $totals) => $totals['projects'] === 1 && $totals['contractors'] === 1 && $totals['agencies'] === 1 && $totals['devices'] === 0);
     }
 
     public function test_required_fields_and_contractor_eligibility_are_enforced(): void
@@ -192,11 +192,12 @@ class ProjectManagementTest extends TestCase
             'contract_number' => 'CN-10', 'agency' => 'Agency',
         ]);
 
-        Schema::create('devices', function ($table): void {
-            $table->id();
-            $table->unsignedBigInteger('project_id');
-        });
-        Schema::getConnection()->table('devices')->insert(['project_id' => $project->id]);
+        $this->seed([\Database\Seeders\DeviceTypeSeeder::class, \Database\Seeders\DeviceModelSeeder::class]);
+        \App\Models\Device::forceCreate([
+            'project_id' => $project->id, 'device_model_id' => \App\Models\DeviceModel::firstOrFail()->id,
+            'created_by' => auth()->id(), 'department' => 'ICT', 'recipient_name' => 'Example Recipient',
+            'contact_number' => '0123456789', 'serial_number' => 'S-1', 'running_number' => '001',
+        ]);
 
         $this->delete(self::DIRECTORY_URL."/{$project->id}")->assertSessionHas('operationError');
         $this->assertNull($project->refresh()->deleted_at);
@@ -265,13 +266,13 @@ class ProjectManagementTest extends TestCase
         $this->assertNull($contractor->refresh()->deleted_at);
     }
 
-    public function test_legacy_project_view_renders_unavailable_device_counts(): void
+    public function test_project_view_renders_zero_when_no_devices_exist(): void
     {
         $this->actingAs($this->admin());
         $contractor = $this->contractor();
         $project = Project::create(['contractor_id' => $contractor->id, 'project_title' => 'No inventory', 'contract_number' => 'N-1', 'agency' => 'Agency']);
         $this->get(self::DIRECTORY_URL."/{$project->id}")->assertOk()
-            ->assertSee('Unavailable — inventory module not implemented', false)
+            ->assertViewHas('totals', fn (array $totals) => $totals['devices'] === 0)
             ->assertSee('Contractor information');
     }
 }

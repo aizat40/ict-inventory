@@ -44,9 +44,7 @@ class SaveProjectRequest extends FormRequest
 
         return [
             'contractor_id' => ['bail', 'required', 'integer', $this->contractorRule($target)],
-            'project_title' => ['bail', 'required', 'string', 'max:5000'],
-            'contract_number' => ['bail', 'required', 'string', 'max:150', $this->uniqueContractNumber($target)],
-            'agency' => ['bail', 'required', 'string', 'max:255'],
+            ...$this->projectRules($target),
             'confirm_ownership_change' => [
                 Rule::when(fn (): bool => $this->ownershipChange($target), ['accepted']),
                 Rule::when(fn (): bool => $this->ownershipChange($target), ['required']),
@@ -97,22 +95,29 @@ class SaveProjectRequest extends FormRequest
         };
     }
 
+    protected function projectRules(?Project $target = null): array
+    {
+        return [
+            'project_title' => ['bail', 'required', 'string', 'max:5000'],
+            'contract_number' => ['bail', 'required', 'string', 'max:150', $this->uniqueContractNumber($target)],
+            'agency' => ['bail', 'required', 'string', 'max:255'],
+        ];
+    }
+
+    protected function contractNumberOwner(): mixed
+    {
+        return $this->input('contractor_id');
+    }
+
     private function uniqueContractNumber(?Project $target): Closure
     {
         return function (string $attribute, mixed $value, Closure $fail) use ($target): void {
-            $contractorId = $this->input('contractor_id');
+            $contractorId = $this->contractNumberOwner();
             if (! is_string($contractorId) || ! ctype_digit($contractorId)) {
                 return;
             }
 
-            $query = Project::withTrashed()
-                ->where('contractor_id', $contractorId)
-                ->whereRaw('LOWER(contract_number) = ?', [Project::contractKey((string) $value)]);
-            if ($target !== null) {
-                $query->whereKeyNot($target->getKey());
-            }
-
-            if ($query->exists()) {
+            if (Project::contractNumberExists((int) $contractorId, (string) $value, $target)) {
                 $fail('This contract number is already registered for the selected contractor.');
             }
         };

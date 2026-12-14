@@ -1,4 +1,7 @@
 @extends('layouts.admin-workspace')
+@push('styles')
+    <link rel="stylesheet" href="{{ asset('dashboard/contractor-workspace.css') }}">
+@endpush
 @section('workspace-role', 'Contractor Admin')
 
 @section('workspace-identity')
@@ -10,7 +13,9 @@
 
 @section('workspace-navigation')
     <nav aria-label="Main">
-        <a href="{{ route('contractor.dashboard') }}" aria-current="page" title="Dashboard" aria-label="Dashboard"><flux:icon.squares-2x2 /><span>Dashboard</span></a>
+        <a href="{{ route('contractor.dashboard') }}" @if (request()->routeIs('contractor.dashboard')) aria-current="page" @endif title="Dashboard" aria-label="Dashboard"><flux:icon.squares-2x2 /><span>Dashboard</span></a>
+        <a href="{{ route('contractor.projects.index') }}" @if (request()->routeIs('contractor.projects.*')) aria-current="page" @endif title="My Projects" aria-label="My Projects"><flux:icon.folder /><span>My Projects</span></a>
+        <a href="{{ route('contractor.inventory.index') }}" @if (request()->routeIs('contractor.inventory.*')) aria-current="page" @endif title="ICT Inventory" aria-label="ICT Inventory"><flux:icon.computer-desktop /><span>ICT Inventory</span></a>
     </nav>
 @endsection
 

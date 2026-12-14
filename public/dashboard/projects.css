@@ -21,3 +21,29 @@
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 @media (max-width: 1100px) { .project-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 600px) { .project-metrics { grid-template-columns: 1fr; } .project-title { max-width: none; } }
+
+.my-projects .project-company {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    max-width: 100%;
+    color: #355471;
+    font-size: .875rem;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+.my-projects .project-company svg { width: 17px; height: 17px; flex: none; }
+.my-projects .directory-heading .intro, .my-projects .filters > div { min-width: 0; max-width: 100%; }
+.my-projects .directory-scroll table { min-width: 850px; }
+.my-projects .project-title { overflow-wrap: anywhere; color: #174c9a; }
+.my-projects .project-title:hover { text-decoration: underline; }
+.my-projects .contract-cell { white-space: normal; min-width: 112px; max-width: 180px; }
+.my-projects .project-company-field input { background: #f2f6fb; }
+@media (max-width: 600px) {
+    .my-projects .filters > div { flex: 1 1 100%; }
+}
+
+
+.my-projects .filters :is(input, select) { transition: border-color .18s; }
+.my-projects :is(.primary-action, .secondary-action, .danger-action):active { filter: brightness(.9); }
+.assigned-projects thead th:is(:first-child, :last-child) { white-space: nowrap; }

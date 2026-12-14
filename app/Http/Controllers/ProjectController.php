@@ -43,9 +43,7 @@ class ProjectController
         try {
             $deleted = DB::transaction(function () use ($project): bool {
                 $record = Project::query()->lockForUpdate()->findOrFail($project->id);
-                $devices = Project::deviceCount((int) $record->getKey());
-                $access = Project::accessCount((int) $record->getKey());
-                if (($devices ?? 0) > 0 || ($access ?? 0) > 0) {
+                if ($record->hasDependentRecords()) {
                     return false;
                 }
 

@@ -14,7 +14,7 @@
     <div class="intro">
         <h1>Project Access Management</h1>
         <p>Control which projects and ICT hardware records each user can access.</p>
-        <p>Regular users receive read-only access to assigned projects.</p>
+        <p>Regular users can view assigned projects and register assets within them. They cannot change projects or edit or delete assets.</p>
     </div>
     <section class="metrics" aria-label="Project access totals">
         @foreach ($totals as $label => $total)

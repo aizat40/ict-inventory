@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Str;
 
 #[Fillable(['device_model_id', 'department', 'recipient_name', 'contact_number', 'processor', 'ram', 'hard_disk', 'serial_number', 'running_number'])]
 class Device extends Model
@@ -14,6 +15,16 @@ class Device extends Model
 
     protected static function booted(): void
     {
+        static::creating(function (self $device): void {
+            $device->qr_uuid = (string) Str::uuid();
+        });
+
+        static::updating(function (self $device): void {
+            if ($device->isDirty('qr_uuid')) {
+                $device->qr_uuid = $device->getRawOriginal('qr_uuid');
+            }
+        });
+
         static::saving(function (self $device): void {
             $device->serial_key = self::identifierKey($device->serial_number);
             $device->running_key = self::identifierKey($device->running_number);

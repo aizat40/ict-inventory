@@ -1,4 +1,4 @@
-const dialog = document.querySelector('.contractor-dialog');
+const dialog = document.querySelector('.contractor-dialog[open][data-return]');
 
 if (dialog) {
     dialog.removeAttribute('open');

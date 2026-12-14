@@ -25,6 +25,9 @@ new class extends Component {
         DB::transaction(function (): void {
             $account = Auth::user()->newQuery()->lockForUpdate()->findOrFail(Auth::id());
             abort_if($account->role === 'super_admin', 403);
+            if ($account->createdProjects()->withTrashed()->exists()) {
+                throw ValidationException::withMessages(['password' => 'This account has project registration records and cannot be deleted.']);
+            }
             if (Device::withTrashed()->where('created_by', $account->id)->exists()) {
                 throw ValidationException::withMessages(['password' => 'This account has device registration records and cannot be deleted.']);
             }

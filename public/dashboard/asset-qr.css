@@ -1,0 +1,38 @@
+.asset-qr-trigger {
+    cursor: pointer;
+}
+
+.asset-qr-dialog {
+    box-sizing: border-box;
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    width: min(34rem, calc(100% - 2rem));
+    max-height: calc(100dvh - 2rem);
+    overflow: auto;
+    overflow-wrap: anywhere;
+}
+
+.asset-qr-dialog::backdrop {
+    background: rgb(5 12 24 / 65%);
+}
+
+.asset-qr-preview {
+    display: grid;
+    justify-items: center;
+    margin-block: 1rem;
+    text-align: center;
+}
+
+.asset-qr-preview img {
+    width: min(100%, 16rem);
+    height: auto;
+    aspect-ratio: 1;
+    background: white;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .asset-qr-dialog {
+        animation: none;
+    }
+}

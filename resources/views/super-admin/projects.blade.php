@@ -200,26 +200,7 @@
                                 <p class="field-note">The current contractor is {{ $selected->contractor->trashed() ? 'deleted' : 'inactive' }}. Reassign this project only to an active contractor.</p>
                             @endif
                         </div>
-                        <div class="wide-field">
-                            <label for="field-project_title">Project Title <span aria-hidden="true">*</span></label>
-                            <textarea id="field-project_title" name="project_title" rows="3" maxlength="5000" required @if ($errors->has('project_title')) aria-invalid="true" aria-describedby="error-project_title" @endif>{{ old('project_title', $selected?->project_title) }}</textarea>
-                            @error('project_title')<p class="field-error" id="error-project_title">{{ $message }}</p>@enderror
-                        </div>
-                        <div>
-                            <label for="field-contract_number">Contract Number <span aria-hidden="true">*</span></label>
-                            <input id="field-contract_number" name="contract_number" type="text" maxlength="150" required value="{{ old('contract_number', $selected?->contract_number) }}" @if ($errors->has('contract_number')) aria-invalid="true" aria-describedby="error-contract_number" @endif>
-                            @error('contract_number')<p class="field-error" id="error-contract_number">{{ $message }}</p>@enderror
-                        </div>
-                        <div>
-                            <label for="field-agency">Agency / Organization <span aria-hidden="true">*</span></label>
-                            <input id="field-agency" name="agency" type="text" maxlength="255" required list="agency-options" value="{{ old('agency', $selected?->agency) }}" @if ($errors->has('agency')) aria-invalid="true" aria-describedby="error-agency" @endif>
-                            <datalist id="agency-options">
-                                @foreach ($agencyOptions as $option)
-                                    <option value="{{ $option }}"></option>
-                                @endforeach
-                            </datalist>
-                            @error('agency')<p class="field-error" id="error-agency">{{ $message }}</p>@enderror
-                        </div>
+                        <x-project-fields :$selected :$agencyOptions />
                         @if ($selected)
                             <div class="wide-field confirm-field">
                                 <label class="checkbox-label" for="field-confirm_ownership_change"><input id="field-confirm_ownership_change" name="confirm_ownership_change" type="checkbox" value="1" @checked(old('confirm_ownership_change'))> I confirm the contractor ownership change if I select a different contractor.</label>

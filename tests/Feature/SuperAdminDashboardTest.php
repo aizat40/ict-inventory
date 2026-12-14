@@ -52,7 +52,7 @@ class SuperAdminDashboardTest extends TestCase
             $account = User::factory()->create(['role' => $role]);
             $this->withSession(['url.intended' => url(self::URL).'?test=1'])
                 ->post('http://localhost/login', ['email' => $account->email, 'password' => 'password'])
-                ->assertRedirect($role === 'super_admin' ? self::URL : '/dashboard');
+                ->assertRedirect($role === 'super_admin' ? self::URL : '/user/dashboard');
             $this->post('/logout');
             $this->get(self::URL)->assertRedirect(route('login'));
         }
@@ -77,7 +77,7 @@ class SuperAdminDashboardTest extends TestCase
         $account = User::factory()->create(['role' => 'user']);
         $this->withSession(['url.intended' => route('super-admin.dashboard')])
             ->post('http://localhost/login', ['email' => $account->email, 'password' => 'password'])
-            ->assertRedirect(route('dashboard'));
+            ->assertRedirect(route('user.dashboard'));
     }
     public function test_completed_two_factor_challenge_redirects_admin(): void
     {

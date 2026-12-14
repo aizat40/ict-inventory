@@ -117,7 +117,7 @@ class UserManagementTest extends TestCase
         $target->forceFill(['disabled_at' => null])->save();
         \Illuminate\Support\Facades\Auth::logout();
         $this->post('/login', ['email' => $target->email, 'password' => 'password'])->assertSessionHasNoErrors();
-        $this->get('/dashboard')->assertOk();
+        $this->get('/user/dashboard')->assertOk();
     }
 
     public function test_directory_filters_by_contractor_and_paginates(): void

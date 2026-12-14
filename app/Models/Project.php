@@ -53,15 +53,37 @@ class Project extends Model
             'contractor_admin' => $account->contractor_id
                 ? $query->eligibleForAssignment()->where('projects.contractor_id', $account->contractor_id)
                 : $query->whereRaw('1 = 0'),
-            'user' => $query->eligibleForAssignment()->whereHas('assignedUsers', fn ($users) => $users
-                ->whereKey($account->id)->where('users.role', 'user')->whereNull('users.disabled_at')),
+            'user' => $query->assignedToRegularUser($account),
             default => $query->whereRaw('1 = 0'),
         };
+    }
+
+    public function scopeAssignedToRegularUser(\Illuminate\Database\Eloquent\Builder $query, User $account): \Illuminate\Database\Eloquent\Builder
+    {
+        return $query->eligibleForAssignment()->whereHas('assignedUsers', fn ($users) => $users
+            ->whereKey($account->id)->where('users.role', 'user')->whereNull('users.disabled_at'));
     }
 
     public function devices(): HasMany
     {
         return $this->hasMany(Device::class);
+    }
+
+    public static function contractNumberExists(int $contractorId, string $number, ?self $excluding = null): bool
+    {
+        $query = self::withTrashed()->where('contractor_id', $contractorId)
+            ->whereRaw('LOWER(contract_number) = ?', [self::contractKey($number)]);
+        if ($excluding !== null) {
+            $query->whereKeyNot($excluding->getKey());
+        }
+
+        return $query->exists();
+    }
+
+    public function hasDependentRecords(): bool
+    {
+        return (self::deviceCount($this->getKey()) ?? 0) > 0
+            || (self::accessCount($this->getKey()) ?? 0) > 0;
     }
 
     /** Count all dependent records, including archived devices. */

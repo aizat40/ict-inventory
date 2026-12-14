@@ -1,0 +1,68 @@
+const qrDialog = document.getElementById('asset-qr-dialog');
+
+if (qrDialog) {
+    const status = qrDialog.querySelector('[data-qr-status]');
+    const fields = qrDialog.querySelectorAll('[data-qr-field]');
+    let preview = qrDialog.querySelector('[data-qr-image]');
+    let opener;
+    let pendingImage;
+    let startedOnBackdrop = false;
+
+    function isBackdrop(event) {
+        if (event.target !== qrDialog) return false;
+        const { left, right, top, bottom } = qrDialog.getBoundingClientRect();
+        return event.clientX < left || event.clientX >= right || event.clientY < top || event.clientY >= bottom;
+    }
+
+    qrDialog.addEventListener('pointerdown', event => {
+        startedOnBackdrop = isBackdrop(event);
+    });
+
+    qrDialog.addEventListener('click', event => {
+        if (startedOnBackdrop && isBackdrop(event)) qrDialog.close();
+        startedOnBackdrop = false;
+    });
+
+    document.addEventListener('click', (event) => {
+        const button = event.target.closest('[data-asset-qr-url]');
+        if (!button || qrDialog.open) return;
+
+        opener = button;
+        for (const field of fields) {
+            field.textContent = button.dataset[field.dataset.qrField] ?? '';
+        }
+
+        status.textContent = 'Loading QR code…';
+        preview.hidden = true;
+        qrDialog.showModal();
+
+        const image = preview.cloneNode(false);
+        image.removeAttribute('src');
+        preview.replaceWith(image);
+        preview = image;
+        pendingImage = image;
+        image.onload = () => {
+            if (pendingImage !== image || !qrDialog.open) return;
+            image.hidden = false;
+            status.textContent = 'QR code ready.';
+        };
+        image.onerror = () => {
+            if (pendingImage !== image || !qrDialog.open) return;
+            status.textContent = 'The QR code could not be loaded. Close this dialog and try again.';
+        };
+        image.src = button.dataset.assetQrUrl;
+    });
+
+    qrDialog.addEventListener('close', () => {
+        if (qrDialog.open) return;
+        pendingImage = null;
+        startedOnBackdrop = false;
+        preview.onload = preview.onerror = null;
+        preview.removeAttribute('src');
+        preview.hidden = true;
+        status.textContent = '';
+        for (const field of fields) field.textContent = '';
+        opener?.focus();
+        opener = null;
+    });
+}

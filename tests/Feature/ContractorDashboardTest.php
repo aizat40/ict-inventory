@@ -114,7 +114,7 @@ class ContractorDashboardTest extends TestCase
     {
         $regular = User::factory()->create(['role' => 'user']);
         $this->withSession(['url.intended' => url(self::URL).'?contractor_id=1'])
-            ->post('/login', ['email' => $regular->email, 'password' => 'password'])->assertRedirect('/dashboard');
+            ->post('/login', ['email' => $regular->email, 'password' => 'password'])->assertRedirect('/user/dashboard');
     }
 
     public function test_existing_contractor_session_uses_the_contractor_workspace(): void

@@ -1,7 +1,10 @@
 <?php
 
 use App\Http\Controllers\ContractorController;
+use App\Http\Controllers\AssetQrController;
+use App\Http\Controllers\AssetScanController;
 use App\Http\Controllers\ContractorDashboardController;
+use App\Http\Controllers\ContractorProjectController;
 use App\Http\Controllers\DeviceController;
 use App\Http\Controllers\ProjectAccessController;
 use App\Http\Controllers\ProjectController;
@@ -13,13 +16,45 @@ use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'welcome')->name('home');
 
+Route::get('/assets/{qr_uuid}/qr', AssetQrController::class)
+    ->middleware(['auth', 'throttle:60,1', 'cache.headers:no_store;private'])
+    ->name('assets.qr');
+
+Route::get('/assets/scan/{qr_uuid}', AssetScanController::class)
+    ->middleware(['auth', 'throttle:60,1'])
+    ->name('assets.scan');
+
 Route::middleware(['auth', RedirectContractorDashboard::class, 'verified'])->group(function () {
     Route::view('dashboard', 'dashboard')->name('dashboard');
 });
 
+Route::middleware(['auth', 'can:view-user-dashboard', 'cache.headers:no_store;private'])
+    ->prefix('user')->name('user.')->group(function () {
+        Route::get('inventory', [\App\Http\Controllers\UserInventoryController::class, 'index'])->name('inventory.index');
+        Route::post('inventory', [\App\Http\Controllers\UserInventoryController::class, 'store'])->name('inventory.store');
+        Route::get('inventory/{device}', [\App\Http\Controllers\UserInventoryController::class, 'show'])->whereNumber('device')->name('inventory.show');
+        Route::get('projects', [\App\Http\Controllers\AssignedProjectsController::class, 'index'])->name('projects.index');
+        Route::get('projects/{project}', [\App\Http\Controllers\AssignedProjectsController::class, 'show'])->whereNumber('project')->name('projects.show');
+    });
+
+Route::get('/user/dashboard', [ContractorDashboardController::class, 'userDashboard'])
+    ->middleware(['auth', 'can:view-user-dashboard', 'cache.headers:no_store;private'])
+    ->name('user.dashboard');
+
 Route::get('/contractor/dashboard', ContractorDashboardController::class)
     ->middleware(['auth', 'can:view-contractor-dashboard', 'cache.headers:no_store;private'])
     ->name('contractor.dashboard');
+
+Route::middleware(['auth', 'can:view-contractor-dashboard', 'cache.headers:no_store;private'])
+    ->prefix('contractor')
+    ->name('contractor.')
+    ->group(function () {
+        Route::resource('projects', ContractorProjectController::class)->only(['index', 'show', 'store', 'destroy']);
+        Route::get('inventory', [DeviceController::class, 'contractorIndex'])->name('inventory.index');
+        Route::post('inventory', [DeviceController::class, 'contractorStore'])->name('inventory.store');
+        Route::get('inventory/{device}', [DeviceController::class, 'contractorShow'])->whereNumber('device')->name('inventory.show');
+        Route::delete('inventory/{device}', [DeviceController::class, 'contractorDestroy'])->whereNumber('device')->name('inventory.destroy');
+    });
 
 Route::get('/super-admin/dashboard', SuperAdminDashboardController::class)
     ->middleware(['auth', 'can:view-super-admin-dashboard', 'cache.headers:no_store;private'])

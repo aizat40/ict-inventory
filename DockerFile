@@ -1,16 +1,5 @@
-FROM node:22 AS frontend
-
-WORKDIR /app
-
-COPY package.json package-lock.json ./
-
-RUN npm ci --include=dev
-
-COPY . .
-
-RUN npm run build
-
-FROM php:8.4-apache
+# Stage 1: PHP and Composer dependencies
+FROM php:8.4-apache AS backend
 
 RUN apt-get update && apt-get install -y \
     git unzip libpq-dev libzip-dev libpng-dev \
@@ -25,7 +14,30 @@ WORKDIR /var/www/html
 
 COPY . .
 
-RUN composer install --no-dev --optimize-autoloader --no-interaction
+RUN composer install \
+    --no-dev \
+    --optimize-autoloader \
+    --no-interaction \
+    --prefer-dist
+
+# Stage 2: Frontend build
+FROM node:22 AS frontend
+
+WORKDIR /app
+
+COPY package.json package-lock.json ./
+
+RUN npm ci --include=dev
+
+COPY . .
+
+# Copy Composer dependencies for Livewire Flux
+COPY --from=backend /var/www/html/vendor ./vendor
+
+RUN npm run build
+
+# Stage 3: Production
+FROM backend AS production
 
 COPY --from=frontend /app/public/build ./public/build
 

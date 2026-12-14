@@ -94,6 +94,11 @@ class ProjectController
         $query->orderBy($column, $direction)->orderBy('id', $direction === 'desc' ? 'desc' : 'asc');
 
         $filters = array_filter(['q' => $term, 'contractor' => $contractor, 'agency' => $agency, 'sort' => $sort !== 'newest' ? $sort : ''], fn ($value) => $value !== '');
+        $rankedAgencies = Project::query()->toBase()->selectRaw(
+            'TRIM(agency) AS agency, ROW_NUMBER() OVER (PARTITION BY LOWER(TRIM(agency)) ORDER BY created_at IS NULL, created_at, id) AS agency_rank'
+        );
+        $agencyOptions = DB::query()->fromSub($rankedAgencies, 'ranked_agencies')
+            ->where('agency_rank', 1)->orderBy('agency')->pluck('agency');
 
         return view('super-admin.projects', [
             'projects' => $query->paginate(10)->appends($filters),
@@ -112,7 +117,7 @@ class ProjectController
             'contractorOptions' => Contractor::withTrashed()
                 ->whereHas('projects')->orWhere(fn ($active) => $active->whereNull('deleted_at')->where('status', 'active'))
                 ->orderBy('company_name')->orderBy('id')->get(['id', 'company_name', 'status', 'deleted_at'])->unique('id')->values(),
-            'agencyOptions' => Project::query()->selectRaw('agency, min(created_at) as first_seen')->groupByRaw('LOWER(TRIM(agency))')->orderBy('agency')->pluck('agency'),
+            'agencyOptions' => $agencyOptions,
             'selected' => $selected,
             'assignedUsersCount' => $selected?->assignedUsers()->where('users.role', 'user')->count(),
             'mode' => $selected

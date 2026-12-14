@@ -248,6 +248,34 @@ class ProjectManagementTest extends TestCase
         $this->get(self::DIRECTORY_URL.'?q[]=x&contractor[]=1')->assertOk()->assertViewHas('term', '');
     }
 
+    public function test_agency_dropdown_uses_first_active_label_and_filters_normalized_values(): void
+    {
+        $this->actingAs($this->admin())->get(self::DIRECTORY_URL)
+            ->assertOk()->assertViewHas('agencyOptions', fn ($options) => $options->isEmpty());
+
+        $owner = $this->contractor();
+        foreach ([
+            ['Archived', 'AGENCY A', '2026-01-01'],
+            ['First active', '  Agency A  ', '2026-01-02'],
+            ['Same timestamp', 'agency a', '2026-01-02'],
+            ['Later active', 'AGENCY A', '2026-01-03'],
+            ['Other project', 'Agency B', '2026-01-04'],
+        ] as [$title, $agency, $created]) {
+            $project = Project::forceCreate([
+                'contractor_id' => $owner->id, 'project_title' => $title, 'contract_number' => $title,
+                'agency' => $agency, 'created_at' => $created,
+            ]);
+            if ($title === 'Archived') {
+                $project->delete();
+            }
+        }
+
+        $this->get(self::DIRECTORY_URL.'?agency=Agency+A')
+            ->assertOk()
+            ->assertViewHas('agencyOptions', fn ($options) => $options->all() === ['Agency A', 'Agency B'])
+            ->assertViewHas('projects', fn ($projects) => $projects->total() === 3);
+    }
+
     public function test_contractor_and_dashboard_integrations_use_actual_counts(): void
     {
         $this->actingAs($this->admin());

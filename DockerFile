@@ -41,6 +41,10 @@ FROM backend AS production
 
 COPY --from=frontend /app/public/build ./public/build
 
+RUN rm -f public/hot
+
+RUN test -f public/build/manifest.json
+
 RUN a2enmod rewrite
 
 RUN sed -i 's|/var/www/html|/var/www/html/public|g' \

@@ -1,7 +1,7 @@
 <?php
 
 namespace App\Providers;
-
+use Illuminate\Support\Facades\URL;
 use App\Auth\AccountUserProvider;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
@@ -42,6 +42,9 @@ class AppServiceProvider extends ServiceProvider
         Gate::define('view-super-admin-dashboard', fn (User $user): bool =>
             $user->role === 'super_admin' && $user->disabled_at === null
         );
+        if ($this->app->environment('production')) {
+        URL::forceScheme('https');
+    }
     }
 
     /**

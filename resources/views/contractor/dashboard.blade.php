@@ -47,13 +47,13 @@
                 <div class="empty"><flux:icon.chart-pie /><p>No devices registered yet</p><small>Hardware categories populate as devices are registered.</small></div>
             @else
                 @php
-                    $palette = ['#2056ce', '#008069', '#8055ad', '#a35b08'];
+                    $palette = ['Laptops' => '#2056ce', 'PCs' => '#008069', 'Printers' => '#8055ad', 'Projectors' => '#a35b08', 'Uncategorized' => '#54657a'];
                     $end = 0;
                     $stops = [];
-                    foreach (array_values($deviceGroups) as $index => $count) {
+                    foreach (array_filter($deviceGroups) as $group => $count) {
                         $start = $end;
                         $end += $count;
-                        $stops[] = $palette[$index].' '.($start / $deviceCount * 100).'% '.($end / $deviceCount * 100).'%';
+                        $stops[] = $palette[$group].' '.($start / $deviceCount * 100).'% '.($end / $deviceCount * 100).'%';
                     }
                 @endphp
                 <div class="contractor-distribution">
@@ -62,7 +62,7 @@
                     </div>
                     <ul class="hardware-legend" aria-label="Device counts by hardware category">
                         @foreach ($deviceGroups as $group => $count)
-                            <li><i aria-hidden="true" style="--swatch: {{ $palette[$loop->index] }}"></i><span>{{ $group }}</span><strong>{{ number_format($count) }}</strong></li>
+                            <li><i aria-hidden="true" style="--swatch: {{ $palette[$group] }}"></i><span>{{ $group }}</span><strong>{{ number_format($count) }}</strong></li>
                         @endforeach
                     </ul>
                 </div>

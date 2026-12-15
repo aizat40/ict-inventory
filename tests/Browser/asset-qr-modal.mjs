@@ -36,6 +36,11 @@ export async function verifyAssetQrModal({ evaluate, wait, click, escape, captur
         ) && new URL(dialog.querySelector('img').src).pathname === trigger.dataset.assetQrUrl;
     })()`), true);
     assert.equal(await evaluate('getComputedStyle(document.body).overflow'), 'hidden');
+    assert.equal(await evaluate(`(() => {
+        const trigger = document.querySelector('main tr [data-asset-qr-url]');
+        const print = document.querySelector('[data-open-label]');
+        return !print.hidden && print.dataset.url === trigger.dataset.qrLabel;
+    })()`), true, 'Print Label is available for the selected asset');
     await capture?.('open');
     await closeButton();
     await assertCleared(0);
@@ -61,4 +66,29 @@ export async function verifyAssetQrModal({ evaluate, wait, click, escape, captur
     assert.equal(await evaluate(closed), false);
     await click(2, 2);
     await assertCleared(0);
+
+    const labelOpen = 'document.getElementById("asset-label-dialog").open';
+    const openLabel = async index => {
+        await clickTrigger(index);
+        await wait(loaded);
+        await evaluate('document.querySelector("[data-open-label]").click()');
+        await wait(`${closed} && ${labelOpen}`);
+        assert.equal(await evaluate(`(() => {
+            const trigger = document.querySelectorAll('main tr [data-asset-qr-url]')[${index}];
+            return document.querySelector('[data-label-frame]').getAttribute('src') === trigger.dataset.qrLabel
+                && document.querySelectorAll('dialog:modal').length === 1
+                && getComputedStyle(document.body).overflow === 'hidden';
+        })()`), true);
+    };
+
+    await openLabel(0);
+    await capture?.('label');
+    await evaluate('document.querySelector("[data-close-label]").click()');
+    await wait(`!${labelOpen} && !document.querySelector('[data-label-frame]').hasAttribute('src')`);
+    await assertCleared(0);
+
+    await openLabel(1);
+    await escape();
+    await wait(`!${labelOpen} && !document.querySelector('[data-label-frame]').hasAttribute('src')`);
+    await assertCleared(1);
 }

@@ -6,6 +6,11 @@ SA = `super_admin`, CA = `contractor_admin`, U = `user`. Guest is an authenticat
 
 ## Proposed pages
 
+| Hotfix | Scope | Status | Investigation |
+| --- | --- | --- | --- |
+| HOTFIX-DASH-001 | Dashboard hardware statistics | Pending Review | Fixed catalog classification and zero-count donut segments. Two-PC regression, role dashboard fixtures and full SQLite suite passed. Production catalog keys and Render revision remain unverified. [Verification](testing/dashboard-and-qr-hotfixes.md). |
+| HOTFIX-QR-002 | Individual Print Asset Label | Pending Review | Restored the missing action key in the shared dialog. Three-role inventory fixtures, label route authorization and three print-to-PDF sizes passed. P013-UI01 remains in review workflow, and P013.5 remains on hold pending approval of both hotfixes. [Verification](testing/dashboard-and-qr-hotfixes.md). |
+
 ## System audit phase (not an application page)
 
 | ID | Phase | Route | Status | Current evidence / blocker | Plan and detailed phase tracker | Last updated |

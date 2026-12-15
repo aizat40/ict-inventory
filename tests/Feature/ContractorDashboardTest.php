@@ -18,6 +18,28 @@ class ContractorDashboardTest extends TestCase
 
     private const URL = '/contractor/dashboard';
 
+    public function test_two_pc_variants_with_noncanonical_keys_fill_only_the_pc_segment(): void
+    {
+        $company = Contractor::create(['company_name' => 'Two PC Fixture']);
+        $admin = User::factory()->create(['role' => 'contractor_admin', 'contractor_id' => $company->id]);
+        $project = Project::create(['contractor_id' => $company->id, 'project_title' => 'PC Project', 'contract_number' => 'PC-2', 'agency' => 'Fixture']);
+        foreach (['PC Low End', 'PC High End'] as $i => $name) {
+            $type = DeviceType::forceCreate(['name' => $name, 'catalog_key' => 'imported-pc-'.$i, 'requires_computer_specs' => true]);
+            $model = $type->models()->create(['brand' => 'Fixture', 'model_name' => $name]);
+            $this->device($admin, $project, $model, 'PC-'.$i);
+        }
+
+        $this->actingAs($admin)->get(self::URL)->assertOk()
+            ->assertViewHas('deviceCount', 2)
+            ->assertViewHas('deviceGroups', ['Laptops' => 0, 'PCs' => 2, 'Printers' => 0, 'Projectors' => 0])
+            ->assertSee('conic-gradient(#008069 0% 100%)', false);
+
+        $other = DeviceType::forceCreate(['name' => 'Other Hardware Fixture', 'catalog_key' => 'other-hardware-fixture', 'requires_computer_specs' => false]);
+        $this->device($admin, $project, $other->models()->create(['brand' => 'Fixture', 'model_name' => 'Other']), 'OTHER');
+        $this->get(self::URL)->assertOk()->assertViewHas('deviceCount', 3)
+            ->assertViewHas('deviceGroups', ['Laptops' => 0, 'PCs' => 2, 'Printers' => 0, 'Projectors' => 0, 'Uncategorized' => 1]);
+    }
+
     public function test_guest_is_redirected_to_login(): void
     {
         $this->get(self::URL)->assertRedirect(route('login'));

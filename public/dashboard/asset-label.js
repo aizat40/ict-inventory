@@ -42,7 +42,17 @@ button.addEventListener('click', () => {
     refresh();
     if (!button.disabled) window.print();
 });
-document.querySelector('[data-cancel-label]').addEventListener('click', () => {
-    window.parent.postMessage({ type: 'close-asset-label' }, window.location.origin);
-});
+const cancel = document.querySelector('[data-cancel-label]');
+if (window.parent === window) {
+    cancel.hidden = true;
+} else {
+    const closeLabel = () => window.parent.postMessage({ type: 'close-asset-label' }, window.location.origin);
+    cancel.addEventListener('click', closeLabel);
+    document.addEventListener('keydown', event => {
+        if (event.key === 'Escape') {
+            event.preventDefault();
+            closeLabel();
+        }
+    });
+}
 refresh();

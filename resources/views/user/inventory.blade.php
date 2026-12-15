@@ -30,7 +30,8 @@
         <a id="register-asset" class="primary-action" href="{{ route('user.inventory.index', $filters + ['mode' => 'add']) }}"><flux:icon.plus /> Register Asset</a>
     @endif
     <section class="metrics inventory-metrics" aria-label="Accessible hardware totals">
-        @foreach ([['Accessible Devices', 'squares-2x2', $total], ['Total Laptops', 'rectangle-stack', $groups['Laptops']], ['Total PCs', 'computer-desktop', $groups['PCs']], ['Total Printers', 'printer', $groups['Printers']], ['Total Projectors', 'video-camera', $groups['Projectors']]] as [$label, $icon, $count])
+        @foreach ([['Accessible Devices', 'squares-2x2', $total], ['Total Laptops', 'rectangle-stack', $groups['Laptops']], ['Total PCs', 'computer-desktop', $groups['PCs']], ['Total Printers', 'printer', $groups['Printers']], ['Total Projectors', 'video-camera', $groups['Projectors']], ['Uncategorized', 'cpu-chip', $groups['Uncategorized'] ?? null]] as [$label, $icon, $count])
+            @continue($count === null)
             <article class="metric available">
                 <div class="metric-head"><h2>{{ $label }}</h2><x-dynamic-component :component="'flux::icon.'.$icon" /></div>
                 <strong class="count">{{ number_format($count) }}</strong>

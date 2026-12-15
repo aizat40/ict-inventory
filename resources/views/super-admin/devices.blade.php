@@ -32,7 +32,8 @@
     @if (session('notice')) <p class="feedback success" role="status">{{ session('notice') }}</p> @endif
     @if (session('operationError') && !$mode) <p class="feedback failure" role="alert">{{ session('operationError') }}</p> @endif
     <section class="metrics inventory-metrics" aria-label="Hardware totals">
-        @foreach (['Devices' => 'squares-2x2', 'Laptops' => 'rectangle-stack', 'PCs' => 'computer-desktop', 'Printers' => 'printer', 'Projectors' => 'video-camera'] as $label => $icon)
+        @foreach (['Devices' => 'squares-2x2', 'Laptops' => 'rectangle-stack', 'PCs' => 'computer-desktop', 'Printers' => 'printer', 'Projectors' => 'video-camera', 'Uncategorized' => 'cpu-chip'] as $label => $icon)
+            @continue(!isset($summary[$label]))
             <article class="metric {{ $label === 'Devices' ? 'available' : '' }}">
                 <div class="metric-head"><h2>Total {{ $label }}</h2><x-dynamic-component :component="'flux::icon.'.$icon" /></div>
                 <strong class="count">{{ number_format($summary[$label]) }}</strong>

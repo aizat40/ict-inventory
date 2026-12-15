@@ -42,12 +42,10 @@ class AssignedProjectsController
         $counts = [];
         $groups = array_fill_keys(DeviceType::GROUPS, 0);
         if ($selected) {
-            $counts = $selected->devices()->join('device_models', 'devices.device_model_id', '=', 'device_models.id')
-                ->join('device_types', 'device_models.device_type_id', '=', 'device_types.id')
-                ->selectRaw('device_types.catalog_key, count(*) as total')->groupBy('device_types.catalog_key')
-                ->pluck('total', 'catalog_key')->all();
-            foreach (DeviceType::CATALOG as $key => [, $group]) {
-                $groups[$group] += $counts[$key] ?? 0;
+            $counts = Device::typeCounts($selected->devices()->getQuery());
+            foreach ($counts as $key => $total) {
+                $group = DeviceType::CATALOG[$key][1] ?? 'Uncategorized';
+                $groups[$group] = ($groups[$group] ?? 0) + $total;
             }
         }
 

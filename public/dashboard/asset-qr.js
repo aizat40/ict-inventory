@@ -4,7 +4,7 @@ const labelDialog = document.getElementById('asset-label-dialog');
 if (qrDialog && labelDialog) {
     const status = qrDialog.querySelector('[data-qr-status]');
     const fields = qrDialog.querySelectorAll('[data-qr-field]');
-    const links = qrDialog.querySelectorAll('[data-qr-link], [data-open-label]');
+    const links = qrDialog.querySelectorAll('[data-qr-link]');
     let preview = qrDialog.querySelector('[data-qr-image]');
     let opener;
     let pendingImage;
@@ -12,6 +12,7 @@ if (qrDialog && labelDialog) {
     const labelFrame = labelDialog.querySelector('[data-label-frame]');
     const labelOpener = qrDialog.querySelector('[data-open-label]');
     let inventoryOpener;
+    let labelBackdropPressed = false;
 
     function closeLabel() {
         if (labelDialog.open) labelDialog.close();
@@ -19,15 +20,19 @@ if (qrDialog && labelDialog) {
 
     labelOpener.addEventListener('click', () => {
         const url = labelOpener.dataset.url;
-        if (!url) return;
+        if (!url || !qrDialog.open || labelDialog.open) return;
         inventoryOpener = opener;
         qrDialog.close();
         labelFrame.src = url;
         labelDialog.showModal();
     });
     labelDialog.querySelector('[data-close-label]').addEventListener('click', closeLabel);
+    labelDialog.addEventListener('pointerdown', event => {
+        labelBackdropPressed = isBackdrop(event, labelDialog);
+    });
     labelDialog.addEventListener('click', event => {
-        if (event.target === labelDialog) closeLabel();
+        if (labelBackdropPressed && isBackdrop(event, labelDialog)) closeLabel();
+        labelBackdropPressed = false;
     });
     labelDialog.addEventListener('close', () => {
         labelFrame.removeAttribute('src');
@@ -39,9 +44,9 @@ if (qrDialog && labelDialog) {
             && event.data?.type === 'close-asset-label') closeLabel();
     });
 
-    function isBackdrop(event) {
-        if (event.target !== qrDialog) return false;
-        const { left, right, top, bottom } = qrDialog.getBoundingClientRect();
+    function isBackdrop(event, dialog = qrDialog) {
+        if (event.target !== dialog) return false;
+        const { left, right, top, bottom } = dialog.getBoundingClientRect();
         return event.clientX < left || event.clientX >= right || event.clientY < top || event.clientY >= bottom;
     }
 
@@ -56,7 +61,7 @@ if (qrDialog && labelDialog) {
 
     document.addEventListener('click', (event) => {
         const button = event.target.closest('[data-asset-qr-url]');
-        if (!button || qrDialog.open) return;
+        if (!button || qrDialog.open || labelDialog.open) return;
 
         opener = button;
         for (const link of links) {

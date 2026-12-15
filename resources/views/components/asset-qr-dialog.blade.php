@@ -25,7 +25,7 @@
     <div class="asset-qr-actions" aria-label="QR actions">
         <a class="secondary-action" data-qr-link="png" hidden>Download PNG</a>
         <a class="secondary-action" data-qr-link="svg" hidden>Download SVG</a>
-        <button class="secondary-action" type="button" data-open-label hidden>Print Label</button>
+        <button class="secondary-action" type="button" data-qr-link="label" data-open-label aria-haspopup="dialog" aria-controls="asset-label-dialog" hidden><flux:icon.printer aria-hidden="true" /> Print Label</button>
     </div>
 </dialog>
 <dialog id="asset-label-dialog" class="asset-label-dialog" aria-labelledby="asset-label-dialog-title">

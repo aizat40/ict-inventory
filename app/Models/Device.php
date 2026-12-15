@@ -60,15 +60,33 @@ class Device extends Model
     public static function groupCounts(?\Illuminate\Database\Eloquent\Builder $scope = null): array
     {
         $counts = array_fill_keys(DeviceType::GROUPS, 0);
-        $byType = ($scope ? clone $scope : self::query())->join('device_models', 'devices.device_model_id', '=', 'device_models.id')
-            ->join('device_types', 'device_models.device_type_id', '=', 'device_types.id')
-            ->selectRaw('device_types.catalog_key, count(*) as total')
-            ->groupBy('device_types.catalog_key')->pluck('total', 'catalog_key');
+        foreach (self::typeCounts($scope) as $key => $total) {
+            $group = DeviceType::CATALOG[$key][1] ?? 'Uncategorized';
+            $counts[$group] = ($counts[$group] ?? 0) + $total;
+        }
 
-        foreach ($byType as $key => $total) {
-            if (isset(DeviceType::CATALOG[$key])) {
-                $counts[DeviceType::CATALOG[$key][1]] += (int) $total;
-            }
+        return $counts;
+    }
+
+    public static function typeCounts(?\Illuminate\Database\Eloquent\Builder $scope = null): array
+    {
+        $byName = [];
+        foreach (DeviceType::CATALOG as $key => [$name]) {
+            $byName[strtolower($name)] = $key;
+        }
+
+        $rows = ($scope ? clone $scope : self::query())
+            ->leftJoin('device_models', 'devices.device_model_id', '=', 'device_models.id')
+            ->leftJoin('device_types', 'device_models.device_type_id', '=', 'device_types.id')
+            ->selectRaw('device_types.catalog_key, device_types.name, count(*) as total')
+            ->groupBy('device_types.catalog_key', 'device_types.name')->toBase()->get();
+
+        $counts = [];
+        foreach ($rows as $row) {
+            $key = isset(DeviceType::CATALOG[$row->catalog_key])
+                ? $row->catalog_key
+                : ($byName[strtolower(trim($row->name ?? ''))] ?? 'uncategorized');
+            $counts[$key] = ($counts[$key] ?? 0) + (int) $row->total;
         }
 
         return $counts;

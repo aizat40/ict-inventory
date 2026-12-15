@@ -17,6 +17,7 @@
     $summary = ['Devices' => array_sum($groupCounts)] + $groupCounts;
 @endphp
 <div class="contractor-page inventory">
+    <a class="secondary-action" href="{{ route('assets.scanner') }}"><flux:icon.qr-code /> Scan QR Code</a>
     <div class="directory-heading">
         <div class="intro">
             @if ($company)<p class="inventory-company"><flux:icon.building-office-2 /> {{ $company->company_name }}</p>@endif

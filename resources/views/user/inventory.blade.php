@@ -17,6 +17,7 @@
     $modelTypes = $models->pluck('device_type_id', 'id');
 @endphp
 <div class="contractor-page inventory user-inventory">
+    <a class="secondary-action" href="{{ route('assets.scanner') }}"><flux:icon.qr-code /> Scan QR Code</a>
     <div class="intro">
         <h1>ICT Hardware Inventory</h1>
         <p>View and register ICT hardware assets within your assigned projects.</p>

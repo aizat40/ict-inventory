@@ -3,6 +3,7 @@
 use App\Http\Controllers\ContractorController;
 use App\Http\Controllers\AssetQrController;
 use App\Http\Controllers\AssetScanController;
+use App\Http\Controllers\AssetScannerController;
 use App\Http\Controllers\ContractorDashboardController;
 use App\Http\Controllers\ContractorProjectController;
 use App\Http\Controllers\DeviceController;
@@ -23,6 +24,9 @@ Route::get('/assets/{qr_uuid}/qr', AssetQrController::class)
 Route::get('/assets/scan/{qr_uuid}', AssetScanController::class)
     ->middleware(['auth', 'throttle:60,1'])
     ->name('assets.scan');
+
+Route::get('/assets/scanner', AssetScannerController::class)
+    ->middleware('auth')->name('assets.scanner');
 
 Route::middleware(['auth', RedirectContractorDashboard::class, 'verified'])->group(function () {
     Route::view('dashboard', 'dashboard')->name('dashboard');

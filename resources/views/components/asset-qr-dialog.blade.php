@@ -25,6 +25,13 @@
     <div class="asset-qr-actions" aria-label="QR actions">
         <a class="secondary-action" data-qr-link="png" hidden>Download PNG</a>
         <a class="secondary-action" data-qr-link="svg" hidden>Download SVG</a>
-        <a class="secondary-action" data-qr-link="label" hidden>Print Label</a>
+        <button class="secondary-action" type="button" data-open-label hidden>Print Label</button>
     </div>
+</dialog>
+<dialog id="asset-label-dialog" class="asset-label-dialog" aria-labelledby="asset-label-dialog-title">
+    <div class="asset-label-dialog-heading">
+        <div><flux:icon.printer aria-hidden="true" /><h2 id="asset-label-dialog-title">Print Asset Label</h2></div>
+        <button type="button" class="icon-action" data-close-label aria-label="Close label settings"><flux:icon.x-mark /></button>
+    </div>
+    <iframe title="Label settings and preview" data-label-frame></iframe>
 </dialog>

@@ -1,13 +1,43 @@
 const qrDialog = document.getElementById('asset-qr-dialog');
+const labelDialog = document.getElementById('asset-label-dialog');
 
-if (qrDialog) {
+if (qrDialog && labelDialog) {
     const status = qrDialog.querySelector('[data-qr-status]');
     const fields = qrDialog.querySelectorAll('[data-qr-field]');
-    const links = qrDialog.querySelectorAll('[data-qr-link]');
+    const links = qrDialog.querySelectorAll('[data-qr-link], [data-open-label]');
     let preview = qrDialog.querySelector('[data-qr-image]');
     let opener;
     let pendingImage;
     let startedOnBackdrop = false;
+    const labelFrame = labelDialog.querySelector('[data-label-frame]');
+    const labelOpener = qrDialog.querySelector('[data-open-label]');
+    let inventoryOpener;
+
+    function closeLabel() {
+        if (labelDialog.open) labelDialog.close();
+    }
+
+    labelOpener.addEventListener('click', () => {
+        const url = labelOpener.dataset.url;
+        if (!url) return;
+        inventoryOpener = opener;
+        qrDialog.close();
+        labelFrame.src = url;
+        labelDialog.showModal();
+    });
+    labelDialog.querySelector('[data-close-label]').addEventListener('click', closeLabel);
+    labelDialog.addEventListener('click', event => {
+        if (event.target === labelDialog) closeLabel();
+    });
+    labelDialog.addEventListener('close', () => {
+        labelFrame.removeAttribute('src');
+        inventoryOpener?.focus();
+        inventoryOpener = null;
+    });
+    window.addEventListener('message', event => {
+        if (event.origin === window.location.origin && event.source === labelFrame.contentWindow
+            && event.data?.type === 'close-asset-label') closeLabel();
+    });
 
     function isBackdrop(event) {
         if (event.target !== qrDialog) return false;
@@ -31,6 +61,11 @@ if (qrDialog) {
         opener = button;
         for (const link of links) {
             const url = button.getAttribute('data-qr-' + link.dataset.qrLink);
+            if (link === labelOpener) {
+                link.hidden = !url;
+                if (url) link.dataset.url = url;
+                continue;
+            }
             link.hidden = !url;
             if (url) link.href = url;
         }
@@ -71,8 +106,9 @@ if (qrDialog) {
         for (const link of links) {
             link.hidden = true;
             link.removeAttribute('href');
+            if (link === labelOpener) delete link.dataset.url;
         }
-        opener?.focus();
+        if (!labelDialog.open) opener?.focus();
         opener = null;
     });
 }

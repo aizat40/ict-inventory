@@ -29,6 +29,8 @@ class AssetScannerTest extends TestCase
             $this->actingAs($account)->withSession([User::ACCESS_SESSION_KEY => null])
                 ->get('/assets/scanner')->assertOk()->assertSee('Scan QR Code')
                 ->assertSee(route($inventory))->assertSee('https://inventory.example.test/assets/scan/')
+                ->assertSee('id="sidebar"', false)->assertSee('id="workspace"', false)
+                ->assertSee('aria-current="page"', false)->assertSee('aria-label="Main"', false)
                 ->assertHeader('Permissions-Policy', 'camera=(self), microphone=()');
         }
     }

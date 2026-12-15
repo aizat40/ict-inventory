@@ -38,3 +38,11 @@
 }
 .asset-qr-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; }
 .asset-qr-actions [hidden] { display: none; }
+.asset-label-dialog { width: min(1000px, calc(100vw - 32px)); height: min(760px, calc(100dvh - 32px)); max-width: none; max-height: none; padding: 0; border: 1px solid var(--line); border-radius: 12px; background: white; color: var(--ink); }
+.asset-label-dialog::backdrop { background: rgb(5 12 24 / 65%); }
+.asset-label-dialog[open] { display: flex; flex-direction: column; }
+.asset-label-dialog-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 18px; border-bottom: 1px solid var(--line); }
+.asset-label-dialog-heading > div { display: flex; align-items: center; gap: 10px; }
+.asset-label-dialog-heading h2 { margin: 0; }
+.asset-label-dialog iframe { display: block; flex: 1; width: 100%; min-height: 0; border: 0; }
+@media (max-width: 600px) { .asset-label-dialog { width: calc(100vw - 16px); height: calc(100dvh - 16px); border-radius: 8px; } .asset-label-dialog-heading { padding: 10px 12px; } }

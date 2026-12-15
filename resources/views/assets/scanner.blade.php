@@ -1,34 +1,36 @@
-<!doctype html>
-<html lang="en">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Scan QR Code · StockSync IT</title>
-    <link rel="icon" href="{{ asset('images/logo.png') }}" type="image/png">
-    <link rel="stylesheet" href="{{ asset('dashboard/asset-scan.css') }}">
+@extends($layout)
+
+@section('title', 'Scan QR Code')
+@section('breadcrumb', 'Inventory')
+
+@push('styles')
     <link rel="stylesheet" href="{{ asset('dashboard/asset-scanner.css') }}">
-    @vite('resources/js/asset-scanner.js')
-</head>
-<body>
-    <a href="#scanner-title" class="scan-skip">Skip to scanner</a>
-    <header class="scan-header">
-        <div class="scan-shell scan-header-inner">
-            <div class="scan-brand"><img src="{{ asset('images/logo.png') }}" width="52" height="44" alt="StockSync IT"></div>
-            <nav class="scan-nav" aria-label="Workspace">
-                <a href="{{ route($inventory) }}">Back to Inventory</a>
-                <form method="post" action="{{ route('logout') }}">@csrf<button type="submit">Sign out</button></form>
-            </nav>
+@endpush
+
+@section('workspace-top')
+    @if ($contractor)
+        <span class="contractor-top-name">{{ $contractor->company_name }}</span>
+    @endif
+@endsection
+
+@section('content')
+    <div class="scanner-page" data-scanner data-asset-prefix="{{ $prefix }}">
+        <div class="scanner-heading">
+            <div>
+                <h1 id="scanner-title">Scan QR Code</h1>
+                <p>Scan an asset code to open its details.</p>
+            </div>
         </div>
-    </header>
-    <main class="scan-shell scan-main scanner" data-scanner data-asset-prefix="{{ $prefix }}">
-        <h1 id="scanner-title">Scan QR Code</h1>
-        <p>Align the asset QR Code within the frame.</p>
         <div class="scanner-grid">
-            <section class="scan-card" aria-labelledby="scanner-camera-title">
-                <h2 id="scanner-camera-title">Camera</h2>
+            <section class="scanner-panel" aria-labelledby="scanner-camera-title">
+                <div class="scanner-panel-heading">
+                    <flux:icon.video-camera aria-hidden="true" />
+                    <h2 id="scanner-camera-title">Camera</h2>
+                </div>
                 <div class="scanner-preview">
                     <video playsinline muted aria-label="Live camera preview"></video>
                     <span class="scanner-frame" aria-hidden="true"></span>
+                    <p class="scanner-inactive">Camera is off</p>
                 </div>
                 <div class="scanner-actions">
                     <button type="button" data-start>Start Camera</button>
@@ -36,22 +38,30 @@
                     <button type="button" data-switch hidden>Switch Camera</button>
                     <button type="button" data-torch aria-pressed="false" hidden>Flashlight</button>
                 </div>
-                <p data-camera-status role="status">Camera is off.</p>
+                <p class="scanner-status" data-camera-status role="status">Camera is off. Start it when you are ready to scan.</p>
             </section>
-            <section class="scan-card scanner-alternatives" aria-labelledby="scanner-alternatives-title">
-                <h2 id="scanner-alternatives-title">Other ways to scan</h2>
-                <label for="scanner-image">Upload QR Image</label>
-                <input id="scanner-image" type="file" accept="image/png,image/jpeg,image/webp">
-                <p class="scanner-hint">PNG, JPEG or WebP, up to 10 MB. The image stays on this device.</p>
+            <section class="scanner-panel scanner-alternatives" aria-labelledby="scanner-alternatives-title">
+                <div class="scanner-panel-heading">
+                    <flux:icon.qr-code aria-hidden="true" />
+                    <h2 id="scanner-alternatives-title">Other ways to scan</h2>
+                </div>
+                <label class="scanner-dropzone" for="scanner-image" data-dropzone tabindex="0" role="button" aria-describedby="scanner-upload-help">
+                    <flux:icon.arrow-up-tray aria-hidden="true" />
+                    <strong>Choose a QR image</strong>
+                    <span>Click to browse or drop a file here</span>
+                    <small id="scanner-upload-help">PNG, JPEG or WebP · Up to 10 MB · Stays on this device</small>
+                    <span data-filename aria-live="polite"></span>
+                </label>
+                <input class="scanner-file-input" id="scanner-image" type="file" accept="image/png,image/jpeg,image/webp">
                 <form data-manual>
                     <label for="scanner-lookup">Asset URL or UUID</label>
                     <input id="scanner-lookup" type="text" required maxlength="512" autocapitalize="off" spellcheck="false">
                     <button type="submit">Open Asset Details</button>
                 </form>
-                <p data-lookup-status role="status"></p>
+                <p class="scanner-status" data-lookup-status role="status"></p>
                 <noscript>Enable JavaScript to use the scanner.</noscript>
             </section>
         </div>
-    </main>
-</body>
-</html>
+    </div>
+    @vite('resources/js/asset-scanner.js')
+@endsection

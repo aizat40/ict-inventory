@@ -12,6 +12,8 @@ const change = select('[data-switch]');
 const torch = select('[data-torch]');
 const cameraStatus = select('[data-camera-status]');
 const lookupStatus = select('[data-lookup-status]');
+const dropzone = select('[data-dropzone]');
+const filename = select('[data-filename]');
 const reader = new BrowserQRCodeReader();
 const camera = cameraSession(options => navigator.mediaDevices.getUserMedia(options));
 const canvas = document.createElement('canvas');
@@ -153,6 +155,7 @@ select('#scanner-image').addEventListener('change', async event => {
     const file = event.target.files[0];
     event.target.value = '';
     if (!file || navigating) return;
+    filename.textContent = file.name;
     const operation = ++imageGeneration;
     if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type) || file.size > 10 * 1024 * 1024) {
         lookupStatus.textContent = 'Choose a PNG, JPEG or WebP image up to 10 MB.';
@@ -176,6 +179,33 @@ select('#scanner-image').addEventListener('change', async event => {
     }
 });
 
+dropzone.addEventListener('keydown', event => {
+    if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        select('#scanner-image').click();
+    }
+});
+for (const name of ['dragenter', 'dragover']) {
+    dropzone.addEventListener(name, event => {
+        event.preventDefault();
+        dropzone.dataset.dragging = '';
+    });
+}
+for (const name of ['dragleave', 'drop']) {
+    dropzone.addEventListener(name, event => {
+        event.preventDefault();
+        delete dropzone.dataset.dragging;
+    });
+}
+dropzone.addEventListener('drop', event => {
+    const file = event.dataTransfer.files[0];
+    if (!file) return;
+    const transfer = new DataTransfer();
+    transfer.items.add(file);
+    select('#scanner-image').files = transfer.files;
+    select('#scanner-image').dispatchEvent(new Event('change', { bubbles: true }));
+});
+
 function leave() {
     imageGeneration++;
     stopCamera();
@@ -184,4 +214,5 @@ function leave() {
 window.addEventListener('pagehide', leave);
 window.addEventListener('pageshow', () => { navigating = false; });
 document.addEventListener('visibilitychange', () => { if (document.hidden) leave(); });
-page.closest('body').querySelector('.scan-nav').addEventListener('submit', leave);
+document.querySelectorAll('#sidebar a, #sidebar form, header form').forEach(link => link.addEventListener('click', leave));
+document.querySelectorAll('#sidebar form, header form').forEach(form => form.addEventListener('submit', leave));

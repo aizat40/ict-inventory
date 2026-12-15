@@ -28,6 +28,7 @@
                 @endforeach
             </fieldset>
             <button id="label-print" type="button" disabled>Print Label</button>
+            <button id="label-cancel" type="button" data-cancel-label>Cancel</button>
             <p id="label-status" role="status">Loading the QR code…</p>
             <noscript>Enable JavaScript to customize and print the label.</noscript>
         </div>

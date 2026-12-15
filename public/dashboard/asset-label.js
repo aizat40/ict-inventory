@@ -42,4 +42,7 @@ button.addEventListener('click', () => {
     refresh();
     if (!button.disabled) window.print();
 });
+document.querySelector('[data-cancel-label]').addEventListener('click', () => {
+    window.parent.postMessage({ type: 'close-asset-label' }, window.location.origin);
+});
 refresh();

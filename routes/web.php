@@ -21,6 +21,12 @@ Route::get('/assets/{qr_uuid}/qr', AssetQrController::class)
     ->middleware(['auth', 'throttle:60,1', 'cache.headers:no_store;private'])
     ->name('assets.qr');
 
+Route::middleware(['auth', 'throttle:60,1'])->group(function () {
+    Route::get('/assets/{qr_uuid}/qr/download/{format}', [AssetQrController::class, 'download'])
+        ->whereIn('format', ['png', 'svg'])->name('assets.qr.download');
+    Route::get('/assets/{qr_uuid}/label', [AssetQrController::class, 'label'])->name('assets.label');
+});
+
 Route::get('/assets/scan/{qr_uuid}', AssetScanController::class)
     ->middleware(['auth', 'throttle:60,1'])
     ->name('assets.scan');

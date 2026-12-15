@@ -20,6 +20,9 @@
                 <a href="{{ route($inventory) }}"><flux:icon.arrow-left aria-hidden="true" /> Back to Inventory</a>
                 <a href="{{ route($dashboard) }}">Dashboard</a>
                 <a href="{{ route('assets.scanner') }}">Scan Another Asset</a>
+                @if (!empty($labelUrl))
+                    <a href="{{ $labelUrl }}">Print Label</a>
+                @endif
                 <form method="post" action="{{ route('logout') }}">
                     @csrf
                     <button type="submit">Sign out</button>

@@ -3,6 +3,7 @@ const qrDialog = document.getElementById('asset-qr-dialog');
 if (qrDialog) {
     const status = qrDialog.querySelector('[data-qr-status]');
     const fields = qrDialog.querySelectorAll('[data-qr-field]');
+    const links = qrDialog.querySelectorAll('[data-qr-link]');
     let preview = qrDialog.querySelector('[data-qr-image]');
     let opener;
     let pendingImage;
@@ -28,6 +29,11 @@ if (qrDialog) {
         if (!button || qrDialog.open) return;
 
         opener = button;
+        for (const link of links) {
+            const url = button.getAttribute('data-qr-' + link.dataset.qrLink);
+            link.hidden = !url;
+            if (url) link.href = url;
+        }
         for (const field of fields) {
             field.textContent = button.dataset[field.dataset.qrField] ?? '';
         }
@@ -62,6 +68,10 @@ if (qrDialog) {
         preview.hidden = true;
         status.textContent = '';
         for (const field of fields) field.textContent = '';
+        for (const link of links) {
+            link.hidden = true;
+            link.removeAttribute('href');
+        }
         opener?.focus();
         opener = null;
     });

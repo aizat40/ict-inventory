@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use BaconQrCode\Renderer\Color\Rgb;
+use BaconQrCode\Renderer\GDLibRenderer;
 use BaconQrCode\Renderer\Image\SvgImageBackEnd;
 use BaconQrCode\Renderer\ImageRenderer;
 use BaconQrCode\Renderer\RendererStyle\Fill;
@@ -40,5 +41,10 @@ class AssetQrCodeService
         );
 
         return (new Writer($renderer))->writeString($this->payload($uuid));
+    }
+
+    public function png(string $uuid): string
+    {
+        return (new Writer(new GDLibRenderer(1024, 4)))->writeString($this->payload($uuid));
     }
 }

@@ -26,8 +26,9 @@ class AssetScanController extends Controller
             : null;
 
         $details = $device ? $this->details($device, $account->role === 'user') : null;
+        $labelUrl = $device ? route('assets.label', $device->qr_uuid, false) : null;
 
-        return response()->view('assets.scan', compact('details', 'inventory', 'dashboard'), $details ? 200 : 404, [
+        return response()->view('assets.scan', compact('details', 'inventory', 'dashboard', 'labelUrl'), $details ? 200 : 404, [
             'Cache-Control' => 'private, no-store',
             'Referrer-Policy' => 'no-referrer',
             'X-Content-Type-Options' => 'nosniff',

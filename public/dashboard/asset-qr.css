@@ -36,3 +36,5 @@
         animation: none;
     }
 }
+.asset-qr-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; }
+.asset-qr-actions [hidden] { display: none; }

@@ -1,0 +1,32 @@
+.label-workspace { max-width: 720px; }
+.label-controls select, .label-controls button { font: inherit; padding: .5rem; min-height: 44px; }
+.label-controls fieldset { margin-block: 1rem; border: 1px solid #dae3ee; }
+.label-controls fieldset label { display: inline-flex; align-items: center; margin-right: 1rem; min-height: 40px; }
+.label-controls button { color: white; background: #164987; border: 0; border-radius: 6px; }
+.label-controls button:disabled { opacity: .55; }
+.label-preview { margin-block: 1rem; overflow-x: auto; }
+#asset-label {
+    --width: 60mm; --height: 40mm; --qr: 29mm;
+    width: var(--width); height: var(--height);
+    box-sizing: border-box; background: white; color: black;
+    display: grid; grid-template-columns: var(--qr) minmax(0, 1fr);
+    align-items: center; gap: 1mm; padding: 1.5mm;
+    font: 2mm/1.2 Arial, sans-serif; outline: 1px solid #b5c2d2;
+}
+#asset-label[data-size="small"] { --width: 50mm; --height: 30mm; --qr: 23mm; }
+#asset-label[data-size="large"] { --width: 80mm; --height: 50mm; --qr: 36mm; }
+.label-qr { display: block; width: var(--qr); height: var(--qr); object-fit: contain; }
+.label-content { max-height: calc(var(--height) - 3mm); overflow: auto; overflow-wrap: anywhere; }
+.label-content > * { display: block; margin-block: .45mm; }
+#asset-label[data-size="small"] .label-content > * { margin-block: .3mm; }
+.label-content [hidden] { display: none; }
+.label-content small { font-size: 1.8mm; font-weight: bold; }
+.label-logo { width: 10mm; height: 5mm; object-fit: contain; }
+@media print {
+    html, body { margin: 0; padding: 0; background: white; }
+    .label-controls { display: none !important; }
+    .label-workspace, .label-preview { margin: 0; padding: 0; width: auto; max-width: none; overflow: visible; }
+    #asset-label { outline: 0; break-inside: avoid; }
+    #asset-label[data-printable="false"] { display: none; }
+    .label-content { overflow: visible; }
+}

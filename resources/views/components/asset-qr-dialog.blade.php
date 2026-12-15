@@ -22,4 +22,9 @@
             <div><dt>{{ $label }}</dt><dd data-qr-field="{{ $key }}"></dd></div>
         @endforeach
     </dl>
+    <div class="asset-qr-actions" aria-label="QR actions">
+        <a class="secondary-action" data-qr-link="png" hidden>Download PNG</a>
+        <a class="secondary-action" data-qr-link="svg" hidden>Download SVG</a>
+        <a class="secondary-action" data-qr-link="label" hidden>Print Label</a>
+    </div>
 </dialog>
